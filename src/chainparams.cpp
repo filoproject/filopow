@@ -390,7 +390,7 @@ public:
         consensus.nRuleChangeActivationThreshold = 1916; // 95% of 2016
         consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.smartnodePaymentFixedBlock = 1; // enforce smartnode payee from the start (soft until 10 smartnodes exist)
-        consensus.nAssetsForkBlock = 1;
+        consensus.nAssetsForkBlock = 50000; // asset/messaging/restricted layer activates at height 50000 (coordinated network upgrade)
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = 1653004800; // January 1, 2008
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = 1653264000; // December 31, 2008
@@ -487,6 +487,9 @@ public:
 
         vFixedSeeds = std::vector<SeedSpec6>(pnSeed6_main, pnSeed6_main + ARRAYLEN(pnSeed6_main));
         //vFixedSeeds = std::vector<SeedSpec6>();
+        vSeeds.push_back(CDNSSeedData("seed1.filopow.xyz", false));
+        vSeeds.push_back(CDNSSeedData("seed2.filopow.xyz", false));
+        vSeeds.push_back(CDNSSeedData("seed3.filopow.xyz", false));
         // long living quorum params
         consensus.llmqs[Consensus::LLMQ_50_60] = llmq3_60;
         consensus.llmqs[Consensus::LLMQ_400_60] = llmq20_60;
@@ -514,6 +517,7 @@ public:
             {
                 {0, uint256S("0000007efd4b4e86228279d20fc796c793d54898ebcb02a98cd1991f2bc4d24a")},
                 {1, uint256S("0067790f012d3b996e4aa48e71cd608f172b8b3e4aea84ea5eac44c48e1f8f59")},
+                {27725, uint256S("000000000b1201b5751aa8dcb8b36aa9b2badfb4c1dab02a8333fcba6ccb896f")},
             }
 	    };
 
@@ -553,9 +557,9 @@ public:
         // global burn address (it is only referenced by IsBurnAddress()).
         strCommunityAutonomousAddress = "FXBurnXXXXXXXXXXXXXXXXXXXXXXTSYoiG";
 
-        nAssetActivationHeight = 1; // Asset activated block height
-        nMessagingActivationBlock = 1; // Messaging activated block height
-        nRestrictedActivationBlock = 1; // Restricted activated block height
+        nAssetActivationHeight = 50000; // Asset activated block height
+        nMessagingActivationBlock = 50000; // Messaging activated block height
+        nRestrictedActivationBlock = 50000; // Restricted activated block height
     }
 };
 

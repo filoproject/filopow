@@ -5720,8 +5720,7 @@ bool AreAssetsDeployed()
     if (fAssetsIsActive)
         return true;
 
-    const ThresholdState thresholdState = VersionBitsTipState(Params().GetConsensus(), Consensus::DEPLOYMENT_ASSETS);
-    if (thresholdState == THRESHOLD_ACTIVE)
+    if (chainActive.Tip() != nullptr && chainActive.Height() >= Params().GetAssetActivationHeight())
         fAssetsIsActive = true;
 
     return fAssetsIsActive;
@@ -5732,8 +5731,7 @@ bool IsRip5Active()
     if (fRip5IsActive)
         return true;
 
-    const ThresholdState thresholdState = VersionBitsTipState(Params().GetConsensus(), Consensus::DEPLOYMENT_MSG_REST_ASSETS);
-    if (thresholdState == THRESHOLD_ACTIVE)
+    if (chainActive.Tip() != nullptr && chainActive.Height() >= Params().GetAssetActivationHeight())
         fRip5IsActive = true;
 
     return fRip5IsActive;
@@ -5749,8 +5747,7 @@ bool AreTransferScriptsSizeDeployed() {
     if (fTransferScriptIsActive)
         return true;
 
-    const ThresholdState thresholdState = VersionBitsTipState(Params().GetConsensus(), Consensus::DEPLOYMENT_TRANSFER_SCRIPT_SIZE);
-    if (thresholdState == THRESHOLD_ACTIVE)
+    if (chainActive.Tip() != nullptr && chainActive.Height() >= Params().GetAssetActivationHeight())
         fTransferScriptIsActive = true;
 
     return fTransferScriptIsActive;
