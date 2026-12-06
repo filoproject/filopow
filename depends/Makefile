@@ -7,8 +7,8 @@ SDK_PATH ?= $(BASEDIR)/SDKs
 NO_QT ?=
 NO_WALLET ?=
 NO_UPNP ?=
-#FALLBACK_DOWNLOAD_PATH ?= https://bitcoincore.org/depends-sources
-FALLBACK_DOWNLOAD_PATH ?= https://pool.nowput.org/depends/
+FALLBACK_DOWNLOAD_PATH ?= https://bitcoincore.org/depends-sources
+#FALLBACK_DOWNLOAD_PATH ?= https://pool.nowput.org/depends/  (host no longer resolves)
 
 
 BUILD = $(shell ./config.guess)
