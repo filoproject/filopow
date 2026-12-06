@@ -391,8 +391,8 @@ public:
         consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.smartnodePaymentFixedBlock = 1; // enforce smartnode payee from the start (soft until 10 smartnodes exist)
         // Network upgrade (hard fork) at height 260000, shipped in 5.3.0. Every node must run >= 5.3.0 before it.
-        // 5.2.0 scheduled the asset layer for height 50000, but 5.2.0 was never deployed and the network passed
-        // that height on 5.1.3 (assets inactive), so the asset layer moves to the same fork height.
+        // 5.2.0 scheduled the asset layer for height 50000, but miners and most nodes stayed on 5.1.3 and the main
+        // chain passed that height with assets inactive, so the asset layer moves to the same fork height.
         consensus.nAssetsForkBlock = 260000;     // asset/messaging/restricted layer
         consensus.nSmartnodeIPv6Height = 260000; // smartnode IPv6 service addresses
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;

@@ -10,8 +10,10 @@ still on an older version when block 260000 is reached will stop following the n
   address (`[2001:db8::1]:7767`). Before the fork only IPv4 is valid. See
   [smartnodes.md](smartnodes.md#ipv6-smartnodes).
 - **Asset layer** (assets, messaging, restricted assets). 5.2.0 scheduled it for block 50000, but
-  5.2.0 was never deployed and the network passed that height on 5.1.3, so it moves to the same
-  fork height. Until block 260000, 5.3.0 validates exactly like 5.1.3.
+  the miners and most nodes stayed on 5.1.3, so it never activated on the main chain. It moves to
+  the same fork height. Until block 260000, 5.3.0 validates exactly like 5.1.3.
+  **5.2.0 users must upgrade as well**: do not create asset transactions on 5.2.0, the network
+  rejects them until block 260000.
 
 ## Other changes
 
