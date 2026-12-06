@@ -390,7 +390,11 @@ public:
         consensus.nRuleChangeActivationThreshold = 1916; // 95% of 2016
         consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.smartnodePaymentFixedBlock = 1; // enforce smartnode payee from the start (soft until 10 smartnodes exist)
-        consensus.nAssetsForkBlock = 50000; // asset/messaging/restricted layer activates at height 50000 (coordinated network upgrade)
+        // Network upgrade (hard fork) at height 260000, shipped in 5.3.0. Every node must run >= 5.3.0 before it.
+        // 5.2.0 scheduled the asset layer for height 50000, but 5.2.0 was never deployed and the network passed
+        // that height on 5.1.3 (assets inactive), so the asset layer moves to the same fork height.
+        consensus.nAssetsForkBlock = 260000;     // asset/messaging/restricted layer
+        consensus.nSmartnodeIPv6Height = 260000; // smartnode IPv6 service addresses
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = 1653004800; // January 1, 2008
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = 1653264000; // December 31, 2008
@@ -557,7 +561,7 @@ public:
         // global burn address (it is only referenced by IsBurnAddress()).
         strCommunityAutonomousAddress = "FXBurnXXXXXXXXXXXXXXXXXXXXXXTSYoiG";
 
-        nAssetActivationHeight = 50000; // Asset activated block height
+        nAssetActivationHeight = 260000; // Asset activated block height (unused; see consensus.nAssetsForkBlock)
         nMessagingActivationBlock = 50000; // Messaging activated block height
         nRestrictedActivationBlock = 50000; // Restricted activated block height
     }
@@ -602,6 +606,7 @@ public:
 		consensus.DGWBlocksAvg = 60;
         consensus.smartnodePaymentFixedBlock = 1;
         consensus.nAssetsForkBlock = 1;
+        consensus.nSmartnodeIPv6Height = 1;
         consensus.nRuleChangeActivationThreshold = 1613; // 75% for testchains
         consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
@@ -802,6 +807,7 @@ public:
         consensus.nPowDGWHeight = 60;
 		consensus.DGWBlocksAvg = 60;
         consensus.nAssetsForkBlock = 1;
+        consensus.nSmartnodeIPv6Height = 1;
         consensus.nRuleChangeActivationThreshold = 1512; // 75% for testchains
         consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
@@ -921,6 +927,7 @@ public:
         consensus.nPowDGWHeight = 60;
 		consensus.DGWBlocksAvg = 60;
         consensus.nAssetsForkBlock = 1;
+        consensus.nSmartnodeIPv6Height = 1;
         consensus.nRuleChangeActivationThreshold = 108; // 75% for testchains
         consensus.nMinerConfirmationWindow = 144; // Faster than normal for regtest (144 instead of 2016)
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;

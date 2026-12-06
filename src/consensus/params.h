@@ -200,6 +200,8 @@ struct Params {
     SmartnodeCollaterals nCollaterals;
     int smartnodePaymentFixedBlock;
     int nAssetsForkBlock;
+    /** Block height from which smartnode ProTx (ProRegTx/ProUpServTx) may carry an IPv6 service address. Before it, IPv4 only. */
+    int nSmartnodeIPv6Height;
 
 };
 } // namespace Consensus

@@ -5726,6 +5726,11 @@ bool AreAssetsDeployed()
     return fAssetsIsActive;
 }
 
+bool IsSmartnodeIPv6Active(int nHeight)
+{
+    return nHeight >= Params().GetConsensus().nSmartnodeIPv6Height;
+}
+
 bool IsRip5Active()
 {
     if (fRip5IsActive)

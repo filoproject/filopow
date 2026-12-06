@@ -20,7 +20,7 @@
 #include "spork.h"
 
 template <typename ProTx>
-static bool CheckService(const uint256& proTxHash, const ProTx& proTx, CValidationState& state)
+static bool CheckService(const uint256& proTxHash, const ProTx& proTx, const CBlockIndex* pindexPrev, CValidationState& state)
 {
     if (!proTx.addr.IsValid()) {
         return state.DoS(10, false, REJECT_INVALID, "bad-protx-ipaddr");
@@ -38,14 +38,17 @@ static bool CheckService(const uint256& proTxHash, const ProTx& proTx, CValidati
         return state.DoS(10, false, REJECT_INVALID, "bad-protx-ipaddr-port");
     }
 
-    if (AreAssetsDeployed() && sporkManager.GetSporkValue(SPORK_22_ENABLE_IPV6) >= chainActive.Tip()->nHeight){ //enable ipv6 after assets deployment
-        if (!proTx.addr.IsIPv4() && !proTx.addr.IsIPv6()) {
-            return state.DoS(10, false, REJECT_INVALID, "bad-protx-ipaddr");
+    // IPv6 service addresses are allowed from a fixed, deterministic activation height
+    // (Consensus::Params::nSmartnodeIPv6Height). This replaces the old SPORK_22 gate: consensus must not
+    // depend on spork state or on the current chain tip, otherwise nodes could disagree on historical blocks.
+    const int nHeight = pindexPrev ? pindexPrev->nHeight + 1 : chainActive.Height() + 1;
+    if (proTx.addr.IsIPv6()) {
+        if (!IsSmartnodeIPv6Active(nHeight)) {
+            return state.DoS(10, false, REJECT_INVALID, "bad-protx-ipaddr-ipv6-inactive");
         }
-    } else {
-        if (!proTx.addr.IsIPv4()) {
-            return state.DoS(10, false, REJECT_INVALID, "bad-protx-ipaddr");
-        }
+    } else if (!proTx.addr.IsIPv4()) {
+        // Tor, internal and any other address types are never allowed
+        return state.DoS(10, false, REJECT_INVALID, "bad-protx-ipaddr");
     }
 
     return true;
@@ -131,7 +134,7 @@ bool CheckProRegTx(const CTransaction& tx, const CBlockIndex* pindexPrev, CValid
 
     // It's allowed to set addr to 0, which will put the MN into PoSe-banned state and require a ProUpServTx to be issues later
     // If any of both is set, it must be valid however
-    if (ptx.addr != CService() && !CheckService(tx.GetHash(), ptx, state)) {
+    if (ptx.addr != CService() && !CheckService(tx.GetHash(), ptx, pindexPrev, state)) {
         return false;
     }
 
@@ -236,7 +239,7 @@ bool CheckProUpServTx(const CTransaction& tx, const CBlockIndex* pindexPrev, CVa
         return state.DoS(100, false, REJECT_INVALID, "bad-protx-version");
     }
 
-    if (!CheckService(ptx.proTxHash, ptx, state)) {
+    if (!CheckService(ptx.proTxHash, ptx, pindexPrev, state)) {
         return false;
     }
 

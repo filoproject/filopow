@@ -23,7 +23,8 @@ any time — registration is valid from height 1.
   **Debian 11 / 12**. The release binary needs **glibc ≥ 2.29**, so older systems (Ubuntu 18.04,
   Debian 10) will not run it. Windows and macOS builds exist, but a smartnode must stay online
   24/7 with a static IP, so a small **Linux VPS** is the standard choice.
-- A VPS or server with a **static, routable IPv4**, reachable on port **7767**
+- A VPS or server with a **static, routable IPv4** (IPv6 from block 260000, see
+  [IPv6 smartnodes](#ipv6-smartnodes)), reachable on port **7767**
 - Roughly **2 GB RAM** and a few GB of free disk (the chain is small at launch)
 - A synced `filopowd` — use the `filopow-*-x86_64-linux-gnu.tar.gz` from the
   [releases page](https://github.com/filoproject/filopow/releases)
@@ -54,7 +55,7 @@ any time — registration is valid from height 1.
      <ownerKeyAddr> <operatorPubKey> <votingKeyAddr> \
      <operatorReward> <payoutAddress> (feeSourceAddress)
    ```
-   - `ipAndPort`: `x.x.x.x:7767`
+   - `ipAndPort`: `x.x.x.x:7767` (IPv4) or `[2001:db8::1]:7767` (IPv6, from block 260000)
    - `ownerKeyAddr` / `votingKeyAddr`: fresh addresses you control
    - `operatorPubKey`: the BLS *public* key from step 2
    - `operatorReward`: 0 unless you split with a hosting operator
@@ -66,6 +67,26 @@ any time — registration is valid from height 1.
    ```
 
 Keep the collateral unspent: moving it removes the smartnode from the list.
+
+## IPv6 smartnodes
+
+From block **260000** (network upgrade, requires **5.3.0 or newer**) a smartnode can be registered,
+or moved with `protx update_service`, to a static, routable **IPv6** address. Before that height
+only IPv4 is accepted.
+
+`filopow.conf` on the smartnode host (IPv6 addresses go inside brackets):
+```
+smartnodeblsprivkey=<blsPrivKey>
+externalip=[2001:db8::1]
+listen=1
+```
+Register with `ipAndPort` set to `[2001:db8::1]:7767`.
+
+- **Dual-stack (IPv4 + IPv6) is strongly recommended.** Quorum members must connect to each other;
+  an IPv6-only smartnode cannot be reached by IPv4-only peers, which can lead to PoSe penalties.
+- On a dual-stack host you can set both `externalip=<ipv4>` and `externalip=[<ipv6>]`; the node uses
+  whichever address is registered.
+- Check that the port is reachable from outside: `nc -6 -vz 2001:db8::1 7767`.
 
 ## ChainLocks and InstantSend
 

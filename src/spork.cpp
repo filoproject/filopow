@@ -26,7 +26,7 @@ std::vector<CSporkDef> sporkDefs = {
     MAKE_SPORK_DEF(SPORK_17_QUORUM_DKG_ENABLED,            4070908800ULL), // OFF
     MAKE_SPORK_DEF(SPORK_19_CHAINLOCKS_ENABLED,            4070908800ULL), // OFF
     MAKE_SPORK_DEF(SPORK_21_LOW_LLMQ_PARAMS,               4070908800ULL), // OFF
-    MAKE_SPORK_DEF(SPORK_22_ENABLE_IPV6,                   0000000001ULL), // OFF 
+    MAKE_SPORK_DEF(SPORK_22_ENABLE_IPV6,                   0000000001ULL), // DEPRECATED (5.3.0): unused, smartnode IPv6 is gated by consensus.nSmartnodeIPv6Height
 };
 
 CSporkManager sporkManager;

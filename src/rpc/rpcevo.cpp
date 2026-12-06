@@ -122,8 +122,9 @@ std::string GetHelpString(int nParamNum, std::string strParamName)
             "                              The private key belonging to this address must be known in your wallet.\n"
         },
         {"ipAndPort",
-            "%d. \"ipAndPort\"                (string, required) IP and port in the form \"IP:PORT\".\n"
-            "                              Must be unique on the network. Can be set to 0, which will require a ProUpServTx afterwards.\n"
+            "%d. \"ipAndPort\"                (string, required) IP and port in the form \"IP:PORT\" (IPv4) or \"[IP]:PORT\" (IPv6,\n"
+            "                              accepted once smartnode IPv6 is active). Must be unique on the network.\n"
+            "                              Can be set to 0, which will require a ProUpServTx afterwards.\n"
         },
         {"operatorKey",
             "%d. \"operatorKey\"              (string, required) The operator private key belonging to the\n"

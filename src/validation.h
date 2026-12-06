@@ -580,6 +580,9 @@ bool LoadMempool();
 
 bool AreAssetsDeployed();
 
+/** True if a smartnode service address may be IPv6 in a block at nHeight (consensus: Consensus::Params::nSmartnodeIPv6Height). */
+bool IsSmartnodeIPv6Active(int nHeight);
+
 bool AreMessagesDeployed();
 
 bool AreRestrictedAssetsDeployed();

@@ -101,6 +101,18 @@ void CActiveSmartnodeManager::Init()
     LogPrintf("CActiveSmartnodeManager::Init -- proTxHash=%s, proTx=%s\n", dmn->proTxHash.ToString(), dmn->ToString());
 
     if (activeSmartnodeInfo.service != dmn->pdmnState->addr) {
+        // On a dual-stack host the auto-detected address may belong to the other address family
+        // (e.g. IPv4 detected, IPv6 registered). Accept the registered address if it is one of our
+        // own local addresses (externalip/bind/discover) on our listen port.
+        const CService& registeredAddr = dmn->pdmnState->addr;
+        if (registeredAddr.GetPort() == GetListenPort() && IsLocal(registeredAddr) && IsValidNetAddr(registeredAddr)) {
+            LogPrintf("CActiveSmartnodeManager::Init -- using registered local address %s instead of detected %s\n",
+                      registeredAddr.ToString(), activeSmartnodeInfo.service.ToString());
+            activeSmartnodeInfo.service = registeredAddr;
+        }
+    }
+
+    if (activeSmartnodeInfo.service != dmn->pdmnState->addr) {
         state = SMARTNODE_ERROR;
         strError = "Local address does not match the address from ProTx";
         LogPrintf("CActiveSmartnodeManager::Init -- ERROR: %s\n", strError);
@@ -179,12 +191,15 @@ bool CActiveSmartnodeManager::GetLocalAddress(CService& addrRet)
 {
     // First try to find whatever our own local address is known internally.
     // Addresses could be specified via externalip or bind option, discovered via UPnP
-    // or added by TorController. Use some random dummy IPv4 peer to prefer the one
-    // reachable via IPv4.
-    CNetAddr addrDummyPeer;
+    // or added by TorController. Use some random dummy IPv4 peer first to prefer the one
+    // reachable via IPv4, then a dummy IPv6 peer.
     bool fFoundLocal{false};
-    if (LookupHost("8.8.8.8", addrDummyPeer, false)) {
-        fFoundLocal = GetLocal(addrRet, &addrDummyPeer) && IsValidNetAddr(addrRet);
+    for (const char* dummyPeer : {"8.8.8.8", "2001:4860:4860::8888"}) {
+        CNetAddr addrDummyPeer;
+        if (LookupHost(dummyPeer, addrDummyPeer, false)) {
+            fFoundLocal = GetLocal(addrRet, &addrDummyPeer) && IsValidNetAddr(addrRet);
+        }
+        if (fFoundLocal) break;
     }
     if (!fFoundLocal && Params().NetworkIDString() == CBaseChainParams::REGTEST) {
         if (Lookup("127.0.0.1", addrRet, GetListenPort(), false)) {
@@ -194,15 +209,17 @@ bool CActiveSmartnodeManager::GetLocalAddress(CService& addrRet)
     if (!fFoundLocal) {
         bool empty = true;
         // If we have some peers, let's try to find our local address from one of them
-        g_connman->ForEachNodeContinueIf(CConnman::AllNodes, [&fFoundLocal, &empty](CNode* pnode) {
+        g_connman->ForEachNodeContinueIf(CConnman::AllNodes, [&fFoundLocal, &empty, &addrRet](CNode* pnode) {
             empty = false;
-            if (pnode->addr.IsIPv4())
-                fFoundLocal = GetLocal(activeSmartnodeInfo.service, &pnode->addr) && IsValidNetAddr(activeSmartnodeInfo.service);
+            if (pnode->addr.IsIPv4() || pnode->addr.IsIPv6())
+                fFoundLocal = GetLocal(addrRet, &pnode->addr) && IsValidNetAddr(addrRet);
             return !fFoundLocal;
         });
         // nothing and no live connections, can't do anything for now
         if (empty) {
-            strError = "Can't detect valid external address. Please consider using the externalip configuration option if problem persists. Make sure to use IPv4 address only.";
+            strError = IsSmartnodeIPv6Active(chainActive.Height() + 1)
+                ? "Can't detect valid external address. Please consider using the externalip configuration option if problem persists. Make sure to use a routable IPv4 or IPv6 address."
+                : "Can't detect valid external address. Please consider using the externalip configuration option if problem persists. Make sure to use IPv4 address only.";
             LogPrintf("CActiveSmartnodeManager::GetLocalAddress -- ERROR: %s\n", strError);
             return false;
         }
@@ -214,11 +231,10 @@ bool CActiveSmartnodeManager::IsValidNetAddr(CService addrIn)
 {
     // TODO: regtest is fine with any addresses for now,
     // should probably be a bit smarter if one day we start to implement tests for this
-    if (AreAssetsDeployed()){
-    return Params().NetworkIDString() == CBaseChainParams::REGTEST ||
-           ((addrIn.IsIPv4() || addrIn.IsIPv6())  && IsReachable(addrIn) && addrIn.IsRoutable());
-    } else {
-        return Params().NetworkIDString() == CBaseChainParams::REGTEST ||
-           (addrIn.IsIPv4()  && IsReachable(addrIn) && addrIn.IsRoutable());   
+    if (Params().NetworkIDString() == CBaseChainParams::REGTEST) {
+        return true;
     }
+    // Must mirror the consensus rule in CheckService (evo/providertx.cpp)
+    const bool fNetOk = addrIn.IsIPv4() || (addrIn.IsIPv6() && IsSmartnodeIPv6Active(chainActive.Height() + 1));
+    return fNetOk && IsReachable(addrIn) && addrIn.IsRoutable();
 }

@@ -464,4 +464,54 @@ BOOST_FIXTURE_TEST_CASE(dip3_protx, TestChainDIP3Setup)
 
     //const_cast<Consensus::Params&>(Params().GetConsensus()).DIP0003EnforcementHeight = DIP0003EnforcementHeightBackup;
 }
+
+BOOST_FIXTURE_TEST_CASE(dip3_protx_ipv6, TestChainDIP3Setup)
+{
+    auto utxos = BuildSimpleUtxoMap(coinbaseTxns);
+
+    CKey ownerKey;
+    CBLSSecretKey operatorKey;
+    const auto txBase = CreateProRegTx(utxos, 1, GenerateRandomAddress(), coinbaseKey, ownerKey, operatorKey);
+
+    // same ProRegTx with a different service address (re-signed, the payload is covered by the signature)
+    auto withAddr = [&](const char* ip) {
+        CMutableTransaction tx = txBase;
+        CProRegTx proTx;
+        BOOST_REQUIRE(GetTxPayload(tx, proTx));
+        proTx.addr = LookupNumeric(ip, 1);
+        SetTxPayload(tx, proTx);
+        SignTransaction(tx, coinbaseKey);
+        return tx;
+    };
+    const auto txV4 = withAddr("1.1.1.1");
+    const auto txV6 = withAddr("2606:4700:4700::1111");
+
+    auto& consensus = const_cast<Consensus::Params&>(Params().GetConsensus());
+    const int nIPv6HeightBackup = consensus.nSmartnodeIPv6Height;
+    const int nNextHeight = chainActive.Height() + 1;
+
+    // before activation: IPv4 ok, IPv6 rejected
+    consensus.nSmartnodeIPv6Height = nNextHeight + 1;
+    {
+        CValidationState state;
+        BOOST_CHECK(CheckProRegTx(txV4, chainActive.Tip(), state));
+        BOOST_CHECK(!CheckProRegTx(txV6, chainActive.Tip(), state));
+        BOOST_CHECK_EQUAL(state.GetRejectReason(), "bad-protx-ipaddr-ipv6-inactive");
+    }
+
+    // from the activation height: IPv6 accepted, mined, and in the MN list with its IPv6 address
+    consensus.nSmartnodeIPv6Height = nNextHeight;
+    {
+        CValidationState state;
+        BOOST_CHECK(CheckProRegTx(txV6, chainActive.Tip(), state));
+    }
+    CreateAndProcessBlock({txV6}, coinbaseKey);
+    deterministicMNManager->UpdatedBlockTip(chainActive.Tip());
+    BOOST_CHECK_EQUAL(chainActive.Height(), nNextHeight);
+    auto dmn = deterministicMNManager->GetListAtChainTip().GetMN(txV6.GetHash());
+    BOOST_REQUIRE(dmn != nullptr);
+    BOOST_CHECK(dmn->pdmnState->addr.IsIPv6());
+
+    consensus.nSmartnodeIPv6Height = nIPv6HeightBackup;
+}
 BOOST_AUTO_TEST_SUITE_END()
